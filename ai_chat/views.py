@@ -1,12 +1,13 @@
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from students.models import StudentProfile
 
 import json
 
 from ai_engine.gemini import generate_sql, generate_chat_response
 from ai_engine.sql_executor import execute_sql
-
+from ai_engine.formatter import format_answer
 
 def chat_page(request):
     return render(request, "ai_chat/chat.html")

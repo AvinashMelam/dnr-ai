@@ -1,22 +1,37 @@
 import json
+from decimal import Decimal
 
 
 def format_answer(records):
 
     if not records:
-
         return "No records found."
 
-    if len(records)==1:
+    # Convert Decimal values to float
+    cleaned_records = []
 
-        row = records[0]
+    for row in records:
 
-        answer=""
+        cleaned = {}
 
-        for k,v in row.items():
+        for key, value in row.items():
 
-            answer += f"{k} : {v}\n"
+            if isinstance(value, Decimal):
+                cleaned[key] = float(value)
+            else:
+                cleaned[key] = value
+
+        cleaned_records.append(cleaned)
+
+    # One record
+    if len(cleaned_records) == 1:
+
+        answer = ""
+
+        for key, value in cleaned_records[0].items():
+            answer += f"{key}: {value}\n"
 
         return answer
 
-    return json.dumps(records,indent=4)
+    # Multiple records
+    return json.dumps(cleaned_records, indent=4)

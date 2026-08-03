@@ -232,14 +232,26 @@
                     {% endif %}
                 </label>
 
-                <input type="password" name="gemini_api_key" id="gemini_api_key" class="form-input"
-                    placeholder="Paste your Gemini API Key">
+        <div class="password-wrapper">
 
-                <small class="text-muted">
+            <input
+                type="password"
+                name="gemini_api_key"
+                id="gemini_api_key"
+                class="form-input"
+                placeholder="Paste your Gemini API Key"
+                value="{{ profile.gemini_api_key|default:'' }}">
 
-                    Your API key is securely stored and used only for AI analysis.
+            <i
+                class="bi bi-eye-slash-fill toggle-password"
+                id="togglePassword">
+            </i>
 
-                </small>
+        </div>
+
+        <small class="text-muted">
+            Your API key is securely encrypted and never shared.
+        </small>
 
                 <button type="button" id="testApiBtn" class="btn btn-outline" style="margin-top:10px;">
 
@@ -410,5 +422,34 @@
                 console.error("Error:", error);
             });
     });
+
+    // Password visibility toggle
+const togglePassword = document.getElementById("togglePassword");
+
+const password = document.getElementById("gemini_api_key");
+
+togglePassword.addEventListener("click", function () {
+
+    if(password.type === "password"){
+
+        password.type = "text";
+
+        this.classList.remove("bi-eye-slash-fill");
+
+        this.classList.add("bi-eye-fill");
+
+    }
+    else{
+
+        password.type = "password";
+
+        this.classList.remove("bi-eye-fill");
+
+        this.classList.add("bi-eye-slash-fill");
+
+    }
+
+});
+
 </script>
 {% endblock %}

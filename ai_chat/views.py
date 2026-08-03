@@ -92,9 +92,12 @@ Instructions:
 - Do not invent information.
 - If no records are found, clearly say so.
 - Format the answer nicely.
+- Always return Bootstrap 5 compatible HTML.
+- Do not use Markdown.
 """
 
-        answer = format_answer(records)
+        # answer = format_answer(records)
+        answer = generate_chat_response(prompt,student_api_key)
 
         return JsonResponse({
 

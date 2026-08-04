@@ -1,6 +1,5 @@
 from django.apps import apps
 
-
 def get_database_schema():
 
     schema = []
@@ -14,7 +13,6 @@ def get_database_schema():
             line = f"{field.name} ({field.get_internal_type()})"
 
             if field.is_relation:
-
                 line += f" -> {field.related_model._meta.db_table}"
 
             schema.append(line)
@@ -22,3 +20,7 @@ def get_database_schema():
         schema.append("")
 
     return "\n".join(schema)
+
+
+# Generate only once when Django starts
+DATABASE_SCHEMA = get_database_schema()

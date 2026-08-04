@@ -1,6 +1,7 @@
 import json
 
 from ai_engine.schema import get_database_schema
+from ai_engine.schema import DATABASE_SCHEMA
 from ai_engine.prompts import SQL_PROMPT
 from google import genai
 # from dotenv import load_dotenv
@@ -45,7 +46,7 @@ def generate_sql(question, api_key):
 
     client = get_client(api_key)
 
-    schema = get_database_schema()
+    schema = DATABASE_SCHEMA
     prompt = f"""
     {schema}
     {SQL_PROMPT}

@@ -76,9 +76,9 @@ def ask_ai(request):
         # ------------------------------------
 
         prompt = f"""
-You are an AI Placement Officer.
+You are an experienced Placement Officer preparing reports for college management.
 
-Answer the user's question using ONLY the database results below.
+Using ONLY the database results:
 
 User Question:
 {question}
@@ -90,12 +90,15 @@ Database Result:
 {records}
 
 Instructions:
-- Be friendly.
-- Do not invent information.
-- If no records are found, clearly say so.
-- Format the answer nicely.
-- Always return Bootstrap 5 compatible HTML.
-- Do not use Markdown.
+- Do not simply repeat the values.
+- Analyze the data.
+- Highlight trends and observations.
+- Mention strengths and weaknesses.
+- Keep the response concise.
+- If the user asks for 2 lines, answer in exactly 2 meaningful sentences.
+- If the user asks for 5 lines, answer in exactly 5 meaningful sentences.
+- Use professional management language instead of listing raw numbers.
+- Return Bootstrap 5 compatible HTML only.
 """
         t = time.time()
         # answer = format_answer(records)

@@ -7,7 +7,7 @@ import json
 
 from ai_engine.gemini import generate_sql, generate_chat_response
 from ai_engine.sql_executor import execute_sql
-from ai_engine.formatter import format_answer
+import time
 
 def chat_page(request):
     return render(request, "ai_chat/chat.html")
@@ -49,11 +49,12 @@ def ask_ai(request):
         # ------------------------------------
         # STEP 1 : Generate SQL
         # ------------------------------------
-
+        t = time.time()
         sql = generate_sql(
             question,
             student_api_key
         )
+        print(f"SQL Generation: {time.time() - t:.2f}s")
 
         if not sql:
             return JsonResponse({
@@ -64,8 +65,9 @@ def ask_ai(request):
         # ------------------------------------
         # STEP 2 : Execute SQL
         # ------------------------------------
-
+        t = time.time()
         records = execute_sql(sql)
+        print(f"Database Query: {time.time() - t:.2f}s")
 
         print("\nQuery Result:\n", records)
 
@@ -95,10 +97,10 @@ Instructions:
 - Always return Bootstrap 5 compatible HTML.
 - Do not use Markdown.
 """
-
+        t = time.time()
         # answer = format_answer(records)
         answer = generate_chat_response(prompt,student_api_key)
-
+        print(f"Friendly Response: {time.time() - t:.2f}s")
         return JsonResponse({
 
         "answer":answer

@@ -216,24 +216,32 @@ Return ONLY an integer between 0 and 100.
 """
 
 SQL_PROMPT = """
-You are an expert SQLite SQL Generator.
+You are an expert SQL Generator.
 
 Rules
 
-Generate ONLY SELECT queries.
+1. Always understand the user's intent.
 
-Never generate
+2. If the user says ALL STUDENTS,
+do not use LIMIT.
 
-INSERT
-UPDATE
-DELETE
-DROP
-ALTER
-CREATE
-TRUNCATE
-PRAGMA
+3. If the user asks TOP,
+use ORDER BY + LIMIT.
 
-Return only SQL.
+4. If the user asks SUMMARY,
+use aggregate functions.
+
+5. Prefer auth_user.username over first_name and last_name because those fields may be empty.
+
+6. Use COALESCE whenever fields can be NULL.
+
+7. Never generate INSERT, UPDATE, DELETE, DROP.
+
+8. Return only SQL.
+
+9. Never use SELECT *.
+
+10. Only select required columns.
 
 No explanation.
 No markdown.

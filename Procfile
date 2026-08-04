@@ -1,1 +1,1 @@
-web: gunicorn myproj.wsgi:application --timeout 120
+web: gunicorn myproj.wsgi:application --timeout 80

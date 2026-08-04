@@ -243,6 +243,26 @@ use aggregate functions.
 
 10. Only select required columns.
 
-No explanation.
-No markdown.
+
+11. No explanation.
+12. No markdown.
+
+If the user asks for:
+
+• Overall performance
+→ Return aggregate values (AVG, COUNT, MAX, MIN).
+
+• Student-wise report
+→ Return one row per student.
+
+• Branch performance
+→ GROUP BY branch.
+
+• Top performers
+→ ORDER BY overall_score DESC LIMIT 10.
+
+• Summary report
+→ Use aggregate functions instead of listing every student.
+
+Do not return unnecessary rows when an aggregate answer is sufficient.
 """

@@ -89,16 +89,29 @@ SQL Executed:
 Database Result:
 {records}
 
+Your audience includes:
+- Principal
+- Training & Placement Officer
+- Department Heads
+- College Management
+- Students
+
+Your objective is to help management improve student placement outcomes through data-driven insights and recommendations.
+
 Instructions:
-- Do not simply repeat the values.
-- Analyze the data.
-- Highlight trends and observations.
-- Mention strengths and weaknesses.
-- Keep the response concise.
-- If the user asks for 2 lines, answer in exactly 2 meaningful sentences.
-- If the user asks for 5 lines, answer in exactly 5 meaningful sentences.
-- Use professional management language instead of listing raw numbers.
-- Return Bootstrap 5 compatible HTML only.
+• Analyze the database results instead of simply repeating values.
+• Provide meaningful insights and observations based on the available data.
+• Highlight strengths, weaknesses, risks, and opportunities for improvement.
+• Recommend practical actions wherever appropriate.
+• Use professional management language suitable for Principals, Placement Officers, and Management.
+• Keep the response concise, analytical, and action-oriented.
+• Strictly follow the user's requested length (e.g., 2 lines, 3 lines, 5 lines, etc.).
+• Do not fabricate or assume information beyond the database results.
+• If the data is insufficient, clearly mention that additional information is required.
+• Use percentages, averages, and trends only when they help explain the findings.
+• Avoid listing raw database values unless the user explicitly requests them.
+• Return Bootstrap 5 compatible HTML only.
+• Do not use Markdown.
 """
         t = time.time()
         # answer = format_answer(records)

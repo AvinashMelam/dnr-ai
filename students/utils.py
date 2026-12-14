@@ -1,29 +1,21 @@
-import fitz  # PyMuPDF
+import fitz
 
 
-def extract_resume_text(file_path):
-    """
-    Extracts text from a PDF resume.
-
-    Args:
-        file_path (str): Absolute path of the uploaded PDF.
-
-    Returns:
-        str: Extracted text from the PDF.
-    """
-
-    try:
-        document = fitz.open(file_path)
-
-        extracted_text = ""
-
-        for page in document:
-            extracted_text += page.get_text()
-
-        document.close()
-
-        return extracted_text.strip()
-
-    except Exception as e:
-        print(f"PDF Extraction Error: {e}")
-        return ""
+def extract_resume_text(upload):
+    if (
+        not upload
+        or upload.size > 5 * 1024 * 1024
+        or not upload.name.lower().endswith(".pdf")
+    ):
+        raise ValueError
+    raw = upload.read()
+    upload.seek(0)
+    if not raw.startswith(b"%PDF-"):
+        raise ValueError
+    with fitz.open(stream=raw, filetype="pdf") as doc:
+        if doc.needs_pass or not 1 <= len(doc) <= 15:
+            raise ValueError
+        text = "\n".join(page.get_text() for page in doc).strip()
+        if not text or len(text) > 50000 or "\x00" in text:
+            raise ValueError
+        return text

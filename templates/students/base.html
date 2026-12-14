@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block body_class %}dnr-student-app{% endblock %}
+
+{% block body %}
+<div class="dnr-app-shell" data-app-shell>
+    {% include "includes/student_sidebar.html" %}
+
+    <div class="dnr-workspace">
+        <header class="dnr-topbar">
+            <div class="dnr-topbar-start">
+                <button type="button" class="dnr-icon-button dnr-mobile-menu" data-sidebar-toggle aria-label="Open navigation" aria-controls="student-sidebar" aria-expanded="false">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="dnr-icon-button dnr-desktop-collapse" data-sidebar-collapse aria-label="Collapse navigation" aria-controls="student-sidebar" aria-expanded="true">
+                    <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+                </button>
+                <div class="dnr-topbar-heading">
+                    <span>Student workspace</span>
+                    <strong>{% block topbar_title %}Overview{% endblock %}</strong>
+                </div>
+            </div>
+
+            <div class="dnr-topbar-actions">
+                <a href="/ai-chat/" class="dnr-assistant-link">
+                    <i class="bi bi-stars" aria-hidden="true"></i>
+                    <span>Ask AI assistant</span>
+                </a>
+                <span class="dnr-topbar-divider" aria-hidden="true"></span>
+                <a href="/profile/" class="dnr-user-menu" aria-label="Open your profile">
+                    <span class="dnr-avatar">{{ request.user.username.0|upper }}</span>
+                    <span class="dnr-user-meta">
+                        <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+                        <small>Student account</small>
+                    </span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="dnr-app-alerts" aria-live="polite">
+            {% for message in messages %}
+            <div class="dnr-alert dnr-alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+                <span>{{ message }}</span>
+                <button type="button" class="dnr-icon-button" data-alert-close aria-label="Dismiss message">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main id="main-content" class="dnr-main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="dnr-app-footer">
+            <span>PlaceNova AI · Placement Readiness Platform</span>
+            <span>Make every application stronger.</span>
+        </footer>
+    </div>
+</div>
+{% endblock %}

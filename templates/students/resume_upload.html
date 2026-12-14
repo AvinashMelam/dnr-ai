@@ -1,155 +1,58 @@
-{% extends "base.html" %}
+{% extends "students/base.html" %}
 
-{% block title %}Upload Resume | DNR AI{% endblock %}
+{% block title %}Upload Resume | PlaceNova AI{% endblock %}
+{% block meta_description %}Upload a PDF resume and optional job description for your PlaceNova AI analysis workflow.{% endblock %}
+{% block topbar_title %}Resume analysis{% endblock %}
 
 {% block content %}
+<div class="dnr-upload-page">
+    <section class="dnr-page-heading dnr-reveal" aria-labelledby="upload-title">
+        <div><div class="dnr-eyebrow"><span></span> New resume intelligence</div><h1 id="upload-title">Let’s read between the lines.</h1><p>Upload your latest resume and add a job description for company-specific AI analysis.</p></div>
+        <a href="/analysis/history/" class="dnr-button dnr-button-secondary"><i class="bi bi-clock-history" aria-hidden="true"></i> View history</a>
+    </section>
 
-<div class="upload-container">
-    <div style="text-align: center; margin-bottom: 40px;">
-        <h1 style="font-size: 2.5rem; margin-bottom: 8px;">Upload Your Resume</h1>
-        <p class="text-secondary">Upload your resume and optionally paste the Job Description for company-specific AI
-            analysis.
-        </p>
-    </div>
+    <div class="dnr-upload-layout">
+        <div class="dnr-card dnr-upload-card dnr-reveal">
+            <div class="dnr-card-heading"><div><span class="dnr-section-kicker">Analysis details</span><h2>Tell us what you’re aiming for</h2></div><span class="dnr-heading-icon dnr-heading-icon-soft"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i></span></div>
+            <form id="uploadForm" method="post" enctype="multipart/form-data" class="dnr-form">
+                {% csrf_token %}<p class="dnr-field-hint">Your file and extracted text are stored with your account. Analysis sends resume text and the job description to Google Gemini. Remove sensitive details first. Use a text PDF up to 15 pages and 5 MB.</p>
+                <div class="dnr-form-group">
+                    <div class="dnr-label-row"><label for="jobDescription" class="dnr-form-label">Job description</label><span>Optional</span></div>
+                    <textarea name="job_description" id="jobDescription" rows="8" class="dnr-form-input dnr-form-textarea" placeholder="Paste the complete job description from LinkedIn, Naukri, Indeed, or the company careers page for a company-specific analysis…"></textarea>
+                    <span class="dnr-field-hint">Leave empty for a general resume review. More context helps the analysis better understand the target role.</span>
+                </div>
 
-    <div class="card">
-        <form id="uploadForm" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <div class="form-group" style="margin-bottom:28px;">
-
-                <label class="form-label">
-
-                    Job Description (Optional)
-
-                </label>
-
-                <textarea name="job_description" id="jobDescription" rows="8" class="form-input"
-                    placeholder="Paste the complete Job Description from LinkedIn, Naukri, Indeed or the company careers page for a company-specific AI analysis..."></textarea>
-
-                <span class="text-muted" style="font-size:.85rem;display:block;margin-top:8px;">
-
-                    Leave empty if you want a general resume review.
-
-                </span>
-
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Resume File</label>
-
-                <div class="dropzone-area" id="dropzone">
-                    <input type="file" name="resume_file" id="resumeFile" class="file-input" accept=".pdf" required>
-                    <div class="dropzone-icon">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-                        </svg>
+                <div class="dnr-form-group">
+                    <label for="resumeFile" class="dnr-form-label">Resume file <span aria-hidden="true">*</span></label>
+                    <div class="dnr-dropzone" id="dropzone">
+                        <input type="file" name="resume_file" id="resumeFile" class="dnr-file-input" accept=".pdf" required aria-describedby="fileHelp fileError">
+                        <div class="dnr-dropzone-icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></div>
+                        <h3>Drop your resume here</h3>
+                        <p>or <span>browse your device</span></p>
+                        <small id="fileHelp">PDF only · Maximum 5 MB</small>
                     </div>
-                    <div>
-                        <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Drag & drop your file here</h3>
-                        <p class="text-secondary" style="font-size: 0.85rem;">or click to browse from device</p>
+                    <div class="dnr-selected-file" id="fileBadge" hidden>
+                        <span><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span>
+                        <div><strong id="fileNameDisplay">filename.pdf</strong><small id="fileSizeDisplay">PDF document</small></div>
+                        <button type="button" id="removeFileBtn" class="dnr-icon-button" aria-label="Remove selected resume"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                     </div>
-                    <span class="text-muted" style="font-size: 0.8rem;">Supports PDF(Max 5MB)</span>
+                    <p class="dnr-field-error" id="fileError" role="alert"></p>
+                    <div class="dnr-upload-progress" id="progressBar" hidden role="status"><span id="progressFill"></span><p>Uploading your resume securely…</p></div>
                 </div>
 
-                <div class="selected-file-badge" id="fileBadge">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
-                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                        <polyline points="14 2 14 8 20 8" />
-                    </svg>
-                    <span id="fileNameDisplay"
-                        style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">filename.pdf</span>
-                    <button type="button" id="removeFileBtn"
-                        style="background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 1.2rem; line-height: 1;">&times;</button>
-                </div>
+                <button type="submit" id="submitBtn" class="dnr-button dnr-button-primary dnr-button-block" disabled><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i><span>Upload resume</span></button>
+                <p class="dnr-form-security"><i class="bi bi-shield-check" aria-hidden="true"></i> After uploading, choose Analyze in My resumes.</p>
+            </form>
+        </div>
 
-                <div class="progress-bar-container" id="progressBar">
-                    <div class="progress-bar-fill" id="progressFill"></div>
-                </div>
+        <aside class="dnr-upload-aside dnr-reveal" style="--dnr-delay: 100ms" aria-label="Resume analysis guidance">
+            <div class="dnr-upload-guide">
+                <span class="dnr-section-kicker">What happens next</span>
+                <h2>One document. A much clearer picture.</h2>
+                <ol><li><span>01</span><div><strong>Resume extraction</strong><p>Your analysis reads the content and structure.</p></div></li><li><span>02</span><div><strong>Skill and ATS signals</strong><p>Scores highlight strengths, gaps, and job alignment.</p></div></li><li><span>03</span><div><strong>Practical guidance</strong><p>Your report turns the findings into focused next steps.</p></div></li></ol>
             </div>
-
-            <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; margin-top: 32px;"
-                disabled>
-                Upload Resume
-            </button>
-        </form>
+            <div class="dnr-card dnr-resume-tips"><span class="dnr-heading-icon dnr-heading-icon-mint"><i class="bi bi-lightbulb" aria-hidden="true"></i></span><div><h3>Before you upload</h3><p>Use your latest PDF, check that project outcomes are specific, and make sure your contact details are current.</p></div></div>
+        </aside>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('resumeFile');
-    const fileBadge = document.getElementById('fileBadge');
-    const fileNameDisplay = document.getElementById('fileNameDisplay');
-    const removeFileBtn = document.getElementById('removeFileBtn');
-    const submitBtn = document.getElementById('submitBtn');
-    const targetInput = document.getElementById('jobDescription');
-    const progressBar = document.getElementById('progressBar');
-    const progressFill = document.getElementById('progressFill');
-
-    // Trigger click on dropzone
-    dropzone.addEventListener('click', () => {
-        fileInput.click();
-    });
-
-    // Check if form is valid to enable submit button
-    function checkFormValidity() {
-        submitBtn.disabled = fileInput.files.length === 0;
-    }
-
-    targetInput.addEventListener('input', checkFormValidity);
-
-    // Handle drag events
-    ['dragenter', 'dragover'].forEach(eventName => {
-        dropzone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            dropzone.classList.add('dragover');
-        }, false);
-    });
-
-    ['dragleave', 'drop'].forEach(eventName => {
-        dropzone.addEventListener(eventName, (e) => {
-            e.preventDefault();
-            dropzone.classList.remove('dragover');
-        }, false);
-    });
-
-    // Handle drop file selection
-    dropzone.addEventListener('drop', (e) => {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        if (files.length > 0) {
-            fileInput.files = files;
-            handleFileSelection(files[0]);
-        }
-    });
-
-    // Handle browse file selection
-    fileInput.addEventListener('change', (e) => {
-        if (fileInput.files.length > 0) {
-            handleFileSelection(fileInput.files[0]);
-        }
-    });
-
-    function handleFileSelection(file) {
-        fileNameDisplay.textContent = file.name;
-        dropzone.style.display = 'none';
-        fileBadge.style.display = 'flex';
-        checkFormValidity();
-    }
-
-    // Remove file selection
-    removeFileBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fileInput.value = '';
-        fileBadge.style.display = 'none';
-        dropzone.style.display = 'flex';
-        checkFormValidity();
-    });
-
-</script>
 {% endblock %}

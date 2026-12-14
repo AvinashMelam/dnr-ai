@@ -3,6 +3,7 @@ from .models import StudentProfile, Skill, Resume
 
 @admin.register(StudentProfile)
 class StudentProfileAdmin(admin.ModelAdmin):
+    exclude = ("gemini_api_key",)
     list_display = ('user', 'college_name', 'branch', 'year', 'created_at', 'updated_at')
     search_fields = ('user__username', 'user__first_name', 'user__last_name', 'college_name', 'branch')
     list_filter = ('year', 'college_name')

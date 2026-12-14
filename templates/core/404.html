@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}404 | Page Not Found | DNR AI{% endblock %}
+{% block title %}Page Not Found | PlaceNova AI{% endblock %}
+{% block meta_description %}The requested PlaceNova AI page could not be found. Return home or go back to the previous page.{% endblock %}
 
 {% block content %}
-<div style="display: flex; align-items: center; justify-content: center; min-height: 60vh; padding: 40px 0;">
-    <div class="card text-center animate-slide-up" style="max-width: 500px; padding: 48px 32px; border-color: rgba(99, 102, 241, 0.15); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
-        <div style="font-family: 'Outfit', sans-serif; font-size: 6rem; font-weight: 900; line-height: 1; margin-bottom: 16px;" class="text-primary-gradient">
-            404
-        </div>
-        <h1 style="font-size: 1.75rem; margin-bottom: 12px; font-weight: 700;">Page Not Found</h1>
-        <p class="text-secondary" style="margin-bottom: 32px; line-height: 1.6; font-size: 0.95rem;">
-            The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
-        </p>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-            <a href="/home/" class="btn btn-primary">Return to Homepage</a>
-            <button onclick="history.back()" class="btn btn-outline">Go Back</button>
-        </div>
+<section class="dnr-not-found dnr-reveal" aria-labelledby="not-found-title">
+    <div class="dnr-not-found-art" aria-hidden="true">
+        <span class="dnr-not-found-code">404</span>
+        <span class="dnr-not-found-node dnr-node-one"></span><span class="dnr-not-found-node dnr-node-two"></span><span class="dnr-not-found-node dnr-node-three"></span>
+        <i class="bi bi-compass"></i>
     </div>
-</div>
+    <span class="dnr-hero-badge">Lost in the network</span>
+    <h1 id="not-found-title">This page isn’t part of your career path.</h1>
+    <p>The page may have moved, changed its name, or become temporarily unavailable. Your workspace is still right where you left it.</p>
+    <div class="dnr-not-found-actions">
+        <a href="/" class="dnr-button dnr-button-primary"><i class="bi bi-house" aria-hidden="true"></i> Return to homepage</a>
+        <button type="button" class="dnr-button dnr-button-secondary" data-history-back><i class="bi bi-arrow-left" aria-hidden="true"></i> Go back</button>
+    </div>
+</section>
 {% endblock %}

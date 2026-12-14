@@ -1,27 +1,15 @@
-<footer class="footer-container">
-    <div class="footer-content">
-        <div>
-            &copy; {% now "Y" %} DNR Resume Intelligence App. All rights reserved.
-        </div>
-        <div class="footer-links">
-            <a href="/home/" class="footer-link">Home</a>
-            <a href="/students/feedback/" class="footer-link">Feedback</a>
-            <a href="#" class="footer-link">Privacy Policy</a>
-            <a href="/students/admin/api-keys/" onclick="checkApiKeyAccess(event)" class="footer-link">Terms</a>
-        </div>
+<footer class="dnr-public-footer">
+    <div class="dnr-public-footer-inner">
+        <a href="/" class="dnr-public-brand" aria-label="PlaceNova AI home">
+            <span class="dnr-brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>PlaceNova <em>AI</em></span>
+        </a>
+        <p>Practical resume intelligence for confident career progress.</p>
+        <nav class="dnr-public-footer-links" aria-label="Footer navigation">
+            <a href="/">Home</a>
+            <a href="/ai-chat/">AI assistant</a>
+            {% if request.user.is_authenticated %}<a href="/dashboard/">Dashboard</a>{% else %}<a href="/login/">Sign in</a>{% endif %}
+        </nav>
+        <small>&copy; {% now "Y" %} PlaceNova AI. All rights reserved.</small>
     </div>
 </footer>
-
-<script>
-    function checkApiKeyAccess(event) {
-        event.preventDefault();
-
-        const password = prompt("Enter Admin Access Code:");
-
-        if (password === "123") {
-            window.location.href = "/students/admin/api-keys/";
-        } else if (password !== null) {
-            alert("Invalid Access Code!");
-        }
-    }
-</script>

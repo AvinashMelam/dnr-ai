@@ -1,345 +1,66 @@
-{% extends "base.html" %}
+{% extends "students/base.html" %}
 
-{% block title %}Resume Analysis | DNR AI{% endblock %}
-
-{% block extra_head %}
-
-<style>
-    .tag-container {
-
-        display: flex;
-
-        flex-wrap: wrap;
-
-        gap: 10px;
-
-    }
-
-    .keyword-tag {
-
-        white-space: normal;
-
-        word-break: break-word;
-
-        max-width: 100%;
-
-    }
-
-    .card {
-
-        min-width: 0;
-        overflow: hidden;
-    }
-
-    .tag-scroll {
-
-        width: 100%;
-
-        overflow-x: auto;
-
-        overflow-y: hidden;
-
-        padding-bottom: 8px;
-
-        scrollbar-width: thin;
-
-    }
-
-    .tag-container {
-
-        display: flex;
-
-        flex-wrap: nowrap;
-
-        gap: 12px;
-
-        width: max-content;
-
-    }
-
-    .keyword-tag {
-
-        flex-shrink: 0;
-
-        white-space: nowrap;
-
-    }
-</style>
-
-{% endblock %}
+{% block title %}Resume Analysis | PlaceNova AI{% endblock %}
+{% block meta_description %}Review ATS, technical, job-match, and interview-readiness insights from your PlaceNova AI resume analysis.{% endblock %}
+{% block topbar_title %}Analysis report{% endblock %}
 
 {% block content %}
+<div class="dnr-analysis-page">
+    <section class="dnr-page-heading dnr-reveal" aria-labelledby="analysis-title">
+        <div><div class="dnr-eyebrow"><span></span> Resume intelligence report</div><h1 id="analysis-title">Your resume, decoded.</h1><p>Target job: <strong>{{ resume.job_description|default:"General resume review" }}</strong></p></div>
+        <div class="dnr-heading-actions"><a href="/resume/upload/" class="dnr-button dnr-button-secondary"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i> Upload new resume</a><button type="button" class="dnr-button dnr-button-primary" data-print><i class="bi bi-printer" aria-hidden="true"></i> Print / Save PDF</button></div>
+    </section>
 
-<div
-    style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
-    <div>
-        <h1 style="font-size: 2.25rem; margin-bottom: 6px;">
-            AI Resume Analysis Report
-        </h1>
+    {% if analysis %}
+    <div class="dnr-analysis-overview">
+        <article class="dnr-readiness-card dnr-analysis-score-card dnr-reveal">
+            <div class="dnr-card-heading dnr-card-heading-dark"><div><span class="dnr-section-kicker">Overall assessment</span><h2>{{ analysis.resume_quality }}</h2></div><span class="dnr-dark-badge"><span></span>AI analyzed</span></div>
+            <div class="dnr-analysis-score-summary">
+                <div class="dnr-score-column"><div class="dnr-score-ring" data-score-ring="{{ analysis.overall_score|default:0 }}" role="img" aria-label="Overall resume score {{ analysis.overall_score }} out of 100"><div class="dnr-score-ring-inner"><strong>{{ analysis.overall_score }}</strong><span>out of 100</span></div></div><span class="dnr-score-caption"><i class="bi bi-stars" aria-hidden="true"></i> Overall resume score</span></div>
+                <p>{{ analysis.overall_feedback }}</p>
+            </div>
+            <div class="dnr-analysis-score-grid">
+                <div class="dnr-score-row"><div><span>ATS compatibility</span><strong>{{ analysis.ats_score }}%</strong></div><div class="dnr-progress dnr-progress-dark"><span data-progress="{{ analysis.ats_score|default:0 }}"></span></div></div>
+                <div class="dnr-score-row"><div><span>Technical alignment</span><strong>{{ analysis.technical_score }}%</strong></div><div class="dnr-progress dnr-progress-dark"><span data-progress="{{ analysis.technical_score|default:0 }}"></span></div></div>
+                {% if resume.job_description %}<div class="dnr-score-row"><div><span>Target job match</span><strong>{{ analysis.job_match_score }}%</strong></div><div class="dnr-progress dnr-progress-dark"><span data-progress="{{ analysis.job_match_score|default:0 }}"></span></div></div>{% endif %}
+                <div class="dnr-score-row"><div><span>Interview readiness</span><strong>{{ analysis.interview_readiness_score }}%</strong></div><div class="dnr-progress dnr-progress-dark"><span data-progress="{{ analysis.interview_readiness_score|default:0 }}"></span></div></div>
+            </div>
+        </article>
 
-        <p class="text-secondary">
-            Target Job :
-            <strong>{{ resume.job_description }}</strong>
-        </p>
+        <article class="dnr-card dnr-analysis-summary dnr-reveal" style="--dnr-delay: 80ms">
+            <div class="dnr-card-heading"><div><span class="dnr-section-kicker">Your professional story</span><h2>What your resume communicates</h2></div><span class="dnr-heading-icon"><i class="bi bi-quote" aria-hidden="true"></i></span></div>
+            <p class="dnr-summary-copy">{{ analysis.resume_summary }}</p>
+            <div class="dnr-analysis-skills"><section><div class="dnr-skill-group-heading"><span class="dnr-skill-symbol dnr-skill-symbol-found"><i class="bi bi-check2" aria-hidden="true"></i></span><div><h3>Strengths detected</h3><p>Skills already present in your resume</p></div></div><div class="dnr-tag-list">{% for skill in analysis.found_skills.splitlines %}<span class="dnr-tag dnr-tag-found">{{ skill }}</span>{% empty %}<span class="dnr-muted-copy">No core technical skills detected.</span>{% endfor %}</div></section><section><div class="dnr-skill-group-heading"><span class="dnr-skill-symbol dnr-skill-symbol-gap"><i class="bi bi-plus-lg" aria-hidden="true"></i></span><div><h3>Skills to develop</h3><p>Potential additions for your target roles</p></div></div><div class="dnr-tag-list">{% for skill in analysis.missing_skills.splitlines %}<span class="dnr-tag dnr-tag-gap">{{ skill }}</span>{% empty %}<span class="dnr-muted-copy">No missing skills were identified.</span>{% endfor %}</div></section></div>
+        </article>
     </div>
-    <div style="display: flex; gap: 12px;">
-        <a href="/resume/upload/" class="btn btn-outline">Upload New Resume</a>
-        <button class="btn btn-primary" onclick="window.print()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <path d="M6 14h12v8H6z" />
-            </svg>
-            Print Report
-        </button>
-    </div>
+
+    <section class="dnr-card dnr-analysis-details dnr-reveal" aria-labelledby="details-heading">
+        <div class="dnr-card-heading"><div><span class="dnr-section-kicker">Detailed recommendations</span><h2 id="details-heading">Turn the analysis into your next move</h2></div></div>
+        <div class="dnr-tabs" data-tabs>
+            <div class="dnr-tab-list" role="tablist" aria-label="Analysis details">
+                <button type="button" id="tab-summaryTab" class="dnr-tab-button is-active" role="tab" aria-selected="true" aria-controls="summaryTab" data-tab-target="summaryTab"><i class="bi bi-card-text" aria-hidden="true"></i> Summary</button>
+                <button type="button" id="tab-careerTab" class="dnr-tab-button" role="tab" aria-selected="false" aria-controls="careerTab" tabindex="-1" data-tab-target="careerTab"><i class="bi bi-signpost-split" aria-hidden="true"></i> Career guide</button>
+                <button type="button" id="tab-strengthTab" class="dnr-tab-button" role="tab" aria-selected="false" aria-controls="strengthTab" tabindex="-1" data-tab-target="strengthTab"><i class="bi bi-check2-circle" aria-hidden="true"></i> Strengths</button>
+                <button type="button" id="tab-weaknessTab" class="dnr-tab-button" role="tab" aria-selected="false" aria-controls="weaknessTab" tabindex="-1" data-tab-target="weaknessTab"><i class="bi bi-bullseye" aria-hidden="true"></i> Improvements</button>
+            </div>
+            <div id="summaryTab" class="dnr-tab-panel" role="tabpanel" aria-labelledby="tab-summaryTab">
+                <div class="dnr-analysis-panel-intro"><span><i class="bi bi-stars" aria-hidden="true"></i></span><div><h3>A focused reading of your resume</h3><p>{{ analysis.resume_summary }}</p></div></div>
+                <div class="dnr-analysis-two-col"><section><h3>Detected skill signals</h3><div class="dnr-tag-list">{% for skill in analysis.found_skills.splitlines %}<span class="dnr-tag dnr-tag-found">{{ skill }}</span>{% empty %}<p class="dnr-muted-copy">No core technical skills detected.</p>{% endfor %}</div></section><section><h3>Opportunities to strengthen</h3><div class="dnr-tag-list">{% for skill in analysis.missing_skills.splitlines %}<span class="dnr-tag dnr-tag-gap">{{ skill }}</span>{% empty %}<p class="dnr-muted-copy">No missing skills were identified.</p>{% endfor %}</div></section></div>
+            </div>
+            <div id="careerTab" class="dnr-tab-panel" role="tabpanel" aria-labelledby="tab-careerTab" hidden>
+                <div class="dnr-guidance-grid"><section><span class="dnr-guidance-icon"><i class="bi bi-list-check" aria-hidden="true"></i></span><h3>Learning priorities</h3><ol class="dnr-numbered-list">{% for item in analysis.learning_priority.splitlines %}<li>{{ item }}</li>{% empty %}<li>No learning priorities were provided.</li>{% endfor %}</ol></section><section><span class="dnr-guidance-icon dnr-guidance-icon-mint"><i class="bi bi-briefcase" aria-hidden="true"></i></span><h3>Roles worth exploring</h3><ul class="dnr-check-list">{% for item in analysis.job_roles.splitlines %}<li><i class="bi bi-arrow-up-right" aria-hidden="true"></i>{{ item }}</li>{% empty %}<li>No job roles were provided.</li>{% endfor %}</ul></section></div>
+                <section class="dnr-improvement-tips"><h3><i class="bi bi-lightbulb" aria-hidden="true"></i> Improvement tips</h3><ul class="dnr-check-list dnr-check-list-columns">{% for item in analysis.improvement_tips.splitlines %}<li><i class="bi bi-check2" aria-hidden="true"></i>{{ item }}</li>{% empty %}<li>No improvement tips were provided.</li>{% endfor %}</ul></section>
+            </div>
+            <div id="strengthTab" class="dnr-tab-panel" role="tabpanel" aria-labelledby="tab-strengthTab" hidden>
+                <div class="dnr-analysis-panel-intro dnr-panel-intro-success"><span><i class="bi bi-award" aria-hidden="true"></i></span><div><h3>What is already working</h3><p>Build on these strengths when you refine your resume and prepare for interviews.</p></div></div><ul class="dnr-insight-list">{% for item in analysis.strengths.splitlines %}<li><span><i class="bi bi-check2" aria-hidden="true"></i></span><p>{{ item }}</p></li>{% empty %}<li><p>No strengths were provided in this report.</p></li>{% endfor %}</ul>
+            </div>
+            <div id="weaknessTab" class="dnr-tab-panel" role="tabpanel" aria-labelledby="tab-weaknessTab" hidden>
+                <div class="dnr-analysis-panel-intro dnr-panel-intro-warning"><span><i class="bi bi-bullseye" aria-hidden="true"></i></span><div><h3>Where a revision can add value</h3><p>Treat these as practical opportunities, not judgments of your potential.</p></div></div><ul class="dnr-insight-list dnr-insight-list-warning">{% for item in analysis.weaknesses.splitlines %}<li><span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span><p>{{ item }}</p></li>{% empty %}<li><p>No weaknesses were provided in this report.</p></li>{% endfor %}</ul>
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <div class="dnr-card dnr-empty-state"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><h3>No analysis is available</h3><p>Upload a resume to generate your readiness report.</p><a href="/resume/upload/" class="dnr-button dnr-button-primary">Upload resume</a></div>
+    {% endif %}
 </div>
-
-<div class="analysis-grid animate-slide-up">
-    <!-- Left Overall score card -->
-    <div class="card score-circle-container">
-        <div class="gauge-circle">
-            <svg>
-                <defs>
-                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#6366f1" />
-                        <stop offset="100%" stop-color="#14b8a6" />
-                    </linearGradient>
-                </defs>
-                <circle class="bg-stroke" cx="80" cy="80" r="70" />
-                <circle class="fill-stroke" cx="80" cy="80" r="70" />
-            </svg>
-            <div class="score-val">{{ analysis.overall_score }}</div>
-        </div>
-        <h2 style="font-size: 1.5rem; margin-bottom: 8px;">{{ analysis.resume_quality }}</h2>
-        <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 24px;">{{ analysis.overall_feedback }}</p>
-
-        <div
-            style="width: 100%; border-top: 1px solid var(--card-border); padding-top: 24px; text-align: left; display: flex; flex-direction: column; gap: 16px;">
-            <div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
-                    <span class="text-secondary">ATS Score</span>
-                    <span style="font-weight: bold;">{{ analysis.ats_score }}%</span>
-                </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden;">
-                    <div style="width: 90%; height: 100%; background: var(--secondary-gradient);"></div>
-                </div>
-            </div>
-            <div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
-                    <span class="text-secondary">Technical Score</span>
-                    <span style="font-weight: bold;">{{ analysis.technical_score }}%</span>
-                </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden;">
-                    <div style="width: 80%; height: 100%; background: var(--primary-gradient);"></div>
-                </div>
-            </div>
-            <div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
-                    <span class="text-secondary">Job Match</span>
-                    <span style="font-weight: bold;">{{ analysis.job_match_score }}%</span>
-                </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden;">
-                    <div style="width: 72%; height: 100%; background: var(--accent-gradient);"></div>
-                </div>
-            </div>
-            <div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
-                    <span class="text-secondary">Interview Ready</span>
-                    <span style="font-weight: bold;">{{ analysis.interview_readiness_score }}%</span>
-                </div>
-                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden;">
-                    <div style="width: 80%; height: 100%; background: var(--primary-gradient);"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Right Detailed checklist tabs -->
-    <div class="card">
-        <div class="tabs-header">
-            <button class="tab-btn active" onclick="switchTab(event, 'summaryTab')">Summary</button>
-            <button class="tab-btn" onclick="switchTab(event,'careerTab')">Career Guide</button>
-            <button class="tab-btn" onclick="switchTab(event, 'strengthTab')">Strengths</button>
-            <button class="tab-btn" onclick="switchTab(event, 'weaknessTab')">Weaknesses</button>
-        </div>
-
-        <!--summaryTab Content -->
-        <div id="summaryTab" class="tab-content">
-            <div style="margin-bottom: 24px;">
-                <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Resume Summary</h3>
-                <p class="text-secondary" style="font-size: 0.85rem;">{{ analysis.resume_summary }}</p>
-            </div>
-
-            <div class="checklist-item">
-                <div class="check-icon success">&check;</div>
-                <div style="flex: 1;">
-                    <h3 style="font-size: 1.15rem;">Skills Found</h3>
-                    <!-- <p class="text-secondary" style="font-size: 0.85rem;">Primary technologies expected for Django/React
-                        roles detected in your resume.</p> -->
-                    <div class="tag-scroll">
-                        <div class="tag-container">
-
-                            {% for skill in analysis.found_skills.splitlines %}
-
-                            <span class="keyword-tag tag-found">
-                                {{ skill }}
-                            </span>
-
-                            {% empty %}
-
-                            <span class="text-secondary">
-                                No core technical skills detected.
-                            </span>
-
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="checklist-item">
-                <div class="check-icon warning">!</div>
-                <div style="flex: 1;">
-                    <h3 style="font-size: 1.15rem;">Missing Skills</h3>
-                    <!-- <p class="text-secondary" style="font-size: 0.85rem;">Include these critical technical frameworks to
-                        boost your score.</p> -->
-
-                    <div class="tag-scroll">
-
-                        <div class="tag-container">
-
-                            {% for skill in analysis.missing_skills.splitlines %}
-
-                            <span class="keyword-tag tag-missing">
-                                {{ skill }}
-                            </span>
-
-                            {% endfor %}
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- strength Tab Content -->
-        <div id="strengthTab" class="tab-content" style="display: none;">
-            <div style="margin-bottom: 24px;">
-                <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Strengths</h3>
-                <ul>
-
-                    {% for item in analysis.strengths.splitlines %}
-
-                    <li class="text-secondary" style="font-size: 0.85rem;">{{ item }}</li>
-
-                    {% endfor %}
-
-                </ul>
-            </div>
-
-        </div>
-
-        <!-- weakness Tab Content -->
-        <div id="weaknessTab" class="tab-content" style="display: none;">
-            <div style="margin-bottom: 24px;">
-                <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Weaknesses</h3>
-                <ul>
-
-                    {% for item in analysis.weaknesses.splitlines %}
-
-                    <li class="text-secondary" style="font-size: 0.85rem;">{{ item }}</li>
-
-                    {% endfor %}
-
-                </ul>
-            </div>
-
-            <!-- <div class="checklist-item">
-                <div class="check-icon danger">&times;</div>
-                <div style="flex: 1;">
-                    <h4 style="font-size: 0.95rem; margin-bottom: 2px;">Quantitative Impact Missing</h4>
-                    <p class="text-secondary" style="font-size: 0.85rem;">Several experiences lack numerical metrics
-                        (e.g. "Scaled traffic by 40%", "Optimized load time by 1.2s"). Add numbers to back achievements.
-                    </p>
-                </div>
-            </div> -->
-
-        </div>
-
-        <!-- Career Guide Tab Content -->
-        <div id="careerTab" class="tab-content" style="display: none;">
-            <div style="margin-bottom: 24px;">
-                <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Learning Priority</h3>
-                <ul>
-
-                    {% for item in analysis.learning_priority.splitlines %}
-
-                    <li class="text-secondary" style="font-size: 0.85rem;">{{ item }}</li>
-
-                    {% endfor %}
-
-                </ul>
-                <hr>
-
-                <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Job Roles</h3>
-                <ul>
-
-                    {% for item in analysis.job_roles.splitlines %}
-
-                    <li class="text-secondary" style="font-size: 0.85rem;">{{ item }}</li>
-
-                    {% endfor %}
-
-                </ul>
-                <hr>
-
-                <h3 style="font-size: 1.15rem; margin-bottom: 6px;">Improvement Tips</h3>
-                <ul>
-
-                    {% for item in analysis.improvement_tips.splitlines %}
-
-                    <li class="text-secondary" style="font-size: 0.85rem;">{{ item }}</li>
-
-                    {% endfor %}
-
-                </ul>
-            </div>
-
-            <!-- <div class="checklist-item">
-                <div class="check-icon success">&check;</div>
-                <div style="flex: 1;">
-                    <h4 style="font-size: 0.95rem; margin-bottom: 2px;">Action Verbs Frequency</h4>
-                    <p class="text-secondary" style="font-size: 0.85rem;">Excellent usage of strong verbs like
-                        "Architected", "Engineered", "Optimized", "Scaled".</p>
-                </div>
-            </div> -->
-
-
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    function switchTab(event, tabId) {
-        // Get all tabs content and hide them
-        const tabContents = document.querySelectorAll('.tab-content');
-        tabContents.forEach(content => {
-            content.style.display = 'none';
-        });
-
-        // Remove active class from buttons
-        const tabButtons = document.querySelectorAll('.tab-btn');
-        tabButtons.forEach(btn => {
-            btn.classList.remove('active');
-        });
-
-        // Show the clicked tab content and activate button
-        document.getElementById(tabId).style.display = 'block';
-        event.currentTarget.classList.add('active');
-    }
-</script>
 {% endblock %}

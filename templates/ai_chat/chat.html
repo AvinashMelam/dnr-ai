@@ -1,162 +1,32 @@
-{% extends 'base.html' %}
+{% extends "students/base.html" %}
+
+{% block title %}AI Placement Assistant | PlaceNova AI{% endblock %}
+{% block meta_description %}Ask PlaceNova AI about your goals, resumes, ATS scores, and career plans.{% endblock %}
+{% block topbar_title %}AI assistant{% endblock %}
 
 {% block content %}
+<div class="dnr-chat-page">
+    <section class="dnr-page-heading dnr-reveal" aria-labelledby="chat-title"><div><div class="dnr-eyebrow dnr-eyebrow-ai"><span></span> Placement intelligence, on demand</div><h1 id="chat-title">Ask a better career question.</h1><p>Your question, career goal and selected details from your latest report go to Google Gemini. Avoid sharing sensitive information.</p></div></section>
 
-<div class="container py-5">
-
-    <div class="chat-card">
-
-        <div class="chat-header">
-
-            <div>
-
-                <h3 style="color: white;" class="mb-1">
-                    🤖 AI Placement Officer
-                </h3>
-
-                <small>
-                    Ask anything about students, resumes, ATS scores and placement analytics.
-                </small>
-
+    <div class="dnr-chat-layout">
+        <section class="dnr-card dnr-chat-card dnr-reveal" aria-label="AI placement officer chat">
+            <header class="dnr-chat-header"><div class="dnr-chat-agent"><span><i class="bi bi-stars" aria-hidden="true"></i></span><div><h2>AI career coach</h2><p>Answers use your personal Gemini key</p></div></div><span class="dnr-ai-badge"><i class="bi bi-cpu" aria-hidden="true"></i> AI assistant</span></header>
+            <div id="chatBox" class="dnr-chat-body" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
+                <div class="dnr-chat-welcome"><span class="dnr-chat-welcome-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span><h3>Welcome to your placement conversation.</h3><p>Ask about your resume, practice interview questions or make a study plan. Recent turns are included until you refresh this page.</p><div class="dnr-chat-welcome-topics"><span><i class="bi bi-bar-chart" aria-hidden="true"></i> Performance</span><span><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Resumes</span><span><i class="bi bi-pie-chart" aria-hidden="true"></i> Analytics</span></div></div>
             </div>
+            <form id="chatForm" class="dnr-chat-footer" data-chat-form data-endpoint="/ai-chat/ask/">
+                {% csrf_token %}
+                <label for="question" class="dnr-sr-only">Ask the AI career coach a question</label>
+                <textarea maxlength="2000" id="question" name="question" rows="2" class="dnr-chat-input" placeholder="Ask about ATS scores, career plans, or resume insights…" required></textarea>
+                <button type="submit" class="dnr-button dnr-button-primary dnr-chat-send" aria-label="Send question"><i class="bi bi-send" aria-hidden="true"></i><span>Ask AI</span></button>
+                <p class="dnr-chat-hint">Enter to send · Shift + Enter for a new line</p>
+            </form>
+        </section>
 
-            <span class="badge bg-success">
-                Online
-            </span>
-
-        </div>
-
-
-        <div id="chatBox" class="chat-body">
-
-            <div class="welcome-box">
-
-                <h5>Welcome 👋</h5>
-
-                <p>
-                    I can answer questions about:
-
-                    <br>
-
-                    • Student Performance
-
-                    <br>
-
-                    • ATS Scores
-
-                    <br>
-
-                    • Placement Analytics
-
-                    <br>
-
-                    • Resume Insights
-
-                    <br>
-
-                    • Branch-wise Reports
-
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="chat-footer">
-
-            <textarea id="question" rows="2" class="form-control">
-
-            </textarea>
-
-            <button onclick="askAI()" class="btn btn-primary send-btn">
-
-                <i class="bi bi-send-fill"></i>
-
-                Ask AI
-
-            </button>
-
-        </div>
-
+        <aside class="dnr-chat-aside dnr-reveal" style="--dnr-delay: 80ms" aria-label="Suggested questions">
+            <div class="dnr-card"><span class="dnr-section-kicker">Need a starting point?</span><h2>Try a focused question</h2><div class="dnr-prompt-list"><button type="button" data-chat-prompt="Create a four-week learning plan for my skill gaps."><span><i class="bi bi-bar-chart" aria-hidden="true"></i></span>Create a four-week learning plan for my skill gaps.<i class="bi bi-arrow-up-right" aria-hidden="true"></i></button><button type="button" data-chat-prompt="Suggest improvements to my resume."><span><i class="bi bi-puzzle" aria-hidden="true"></i></span>Suggest improvements to my resume.<i class="bi bi-arrow-up-right" aria-hidden="true"></i></button><button type="button" data-chat-prompt="Start a mock interview for my target role. Ask one question at a time and give feedback after each answer."><span><i class="bi bi-person-check" aria-hidden="true"></i></span>Start a mock interview for my target role. Ask one question at a time and give feedback after each answer.<i class="bi bi-arrow-up-right" aria-hidden="true"></i></button></div></div>
+            <div class="dnr-chat-guidance"><i class="bi bi-info-circle" aria-hidden="true"></i><p>AI responses can be imperfect. Verify important placement decisions against the underlying reports.</p></div>
+        </aside>
     </div>
-
 </div>
-
-<script>
-
-    function askAI() {
-
-        let question = document.getElementById("question").value.trim();
-
-        if (question == "") {
-            return;
-        }
-
-        let chatBox = document.getElementById("chatBox");
-
-        // User Message
-        chatBox.innerHTML += `
-        <div class="user-msg">
-        ${question}</div>`;
-
-        // Loading Message
-        let loadingId = "loading_" + Date.now();
-
-        chatBox.innerHTML += `
-        <div id="${loadingId}">
-            <p>
-                <b>AI:</b>
-                <span class="spinner-border spinner-border-sm text-primary"></span>
-                Thinking...
-            </p>
-        </div>
-    `;
-
-        chatBox.scrollTop = chatBox.scrollHeight;
-
-        fetch("/ai-chat/ask/", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": "{{ csrf_token }}"
-            },
-
-            body: JSON.stringify({
-                question: question
-            })
-
-        })
-
-            .then(response => response.json())
-
-            .then(data => {
-
-                document.getElementById(loadingId).innerHTML = `
-            <p><b>AI:</b> ${data.answer}</p>
-            <hr>
-        `;
-
-                document.getElementById("question").value = "";
-
-                chatBox.scrollTop = chatBox.scrollHeight;
-
-            })
-
-            .catch(error => {
-
-                document.getElementById(loadingId).innerHTML = `
-            <p class="text-danger">
-                <b>AI:</b> Something went wrong.
-            </p>
-            <hr>
-        `;
-
-            });
-
-    }
-
-</script>
 {% endblock %}

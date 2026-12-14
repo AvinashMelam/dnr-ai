@@ -1,220 +1,39 @@
-{% extends "base.html" %}
+{% extends "students/base.html" %}
 
-{% block title %}Resume History | DNR AI{% endblock %}
+{% block title %}Resume History | PlaceNova AI{% endblock %}
+{% block meta_description %}Review your uploaded resumes, analysis status, scores, and previous PlaceNova AI reports.{% endblock %}
+{% block topbar_title %}Analysis history{% endblock %}
 
 {% block content %}
+<div class="dnr-history-page">
+    <section class="dnr-page-heading dnr-reveal" aria-labelledby="history-title">
+        <div><div class="dnr-eyebrow"><span></span> Your progress over time</div><h1 id="history-title">{{ page_title }}</h1><p>{{ page_description }}</p></div>
+        {% if show_upload_button %}<a href="/resume/upload/" class="dnr-button dnr-button-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Start new analysis</a>{% endif %}
+    </section>
 
-<div
-    style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-    <div>
-        <h1 style="font-size: 2.25rem; margin-bottom: 6px;">{{ page_title }}</h1>
-        <p class="text-secondary">{{ page_description }}</p>
-    </div>
-    <div>
-        {% if show_upload_button %}
-        <a href="/resume/upload/" class="btn btn-primary">Start New Analysis</a>
-        {% endif %}
-    </div>
+    <section class="dnr-history-list" aria-label="Uploaded resumes">
+        {% for resume in resumes %}
+        <article class="dnr-card dnr-history-item dnr-reveal">
+            <div class="dnr-history-date"><span>{{ resume.uploaded_at|date:"d" }}</span><small>{{ resume.uploaded_at|date:"M Y" }}</small></div>
+            <div class="dnr-history-content">
+                <div class="dnr-file-cell"><span><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span><div><h2>{{ resume.resume_file.name|cut:"resumes/" }}</h2>{% if resume.target_job_role %}<p>Target role: {{ resume.target_job_role }}</p>{% endif %}</div></div>
+                <p class="dnr-history-description"><strong>Job description</strong>{% if resume.job_description %}{{ resume.job_description|truncatechars:140 }}{% else %}Not provided · general resume review{% endif %}</p>
+                {% if analysis_page and resume.analysis %}<div class="dnr-history-scores"><div><span>Overall</span><strong>{{ resume.analysis.overall_score }}</strong></div><div><span>ATS score</span><strong>{{ resume.analysis.ats_score }}</strong></div><div><span>Interview ready</span><strong>{{ resume.analysis.interview_readiness_score }}%</strong></div></div>{% endif %}
+            </div>
+            <div class="dnr-history-actions">
+                {% if analysis_page and resume.analysis %}<span class="dnr-status-badge is-complete"><span></span>Report ready</span>{% else %}<span class="dnr-status-badge {% if resume.analysis_status == 'Completed' %}is-complete{% else %}is-pending{% endif %}"><span></span>{{ resume.analysis_status }}</span>{% endif %}
+                <div class="dnr-history-buttons"><a href="{% url 'resume_file' resume.id %}" class="dnr-button dnr-button-ghost dnr-button-small"><i class="bi bi-file-earmark" aria-hidden="true"></i> View file</a>
+                {% if analysis_page %}{% if resume.analysis %}<a href="{% url 'analysis' resume.id %}" class="dnr-button dnr-button-secondary dnr-button-small">View report <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{% endif %}{% else %}{% if resume.analysis_status == "Completed" %}<a href="{% url 'analysis' resume.id %}" class="dnr-button dnr-button-secondary dnr-button-small">View report <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{% else %}<form method="post" action="{% url 'analyze_resume' resume.id %}">{% csrf_token %}<button type="submit" class="dnr-button dnr-button-primary dnr-button-small analyze-btn" data-analyze-resume><i class="bi bi-stars" aria-hidden="true"></i> Analyze</button></form>{% endif %}{% endif %}
+</div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="dnr-card dnr-empty-state dnr-history-empty"><i class="bi bi-clock-history" aria-hidden="true"></i><h3>No resumes uploaded yet</h3><p>Your upload history and completed reports will appear here.</p>{% if show_upload_button %}<a href="/resume/upload/" class="dnr-button dnr-button-primary">Upload your first resume</a>{% endif %}</div>
+        {% endfor %}
+    </section>
 </div>
 
-<div class="history-timeline animate-slide-up">
-
-    {% for resume in resumes %}
-
-    <div class="timeline-item">
-
-        <div class="card timeline-card">
-
-            <div class="timeline-meta">
-
-                <span class="timeline-date">
-                    {{ resume.uploaded_at|date:"d M Y" }}
-                </span>
-
-                <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:4px;">
-                    {{ resume.resume_file.name|cut:"resumes/" }}
-                </h3>
-
-                {% if resume.target_job_role %}
-                <p class="text-muted">
-                    Target Role : {{ resume.target_job_role }}
-                </p>
-                {% endif %}
-
-
-                {% if resume.job_description %}
-                <p class="text-muted">
-                    <strong>Job Description:</strong>
-                    {{ resume.job_description|truncatechars:80 }}
-                </p>
-                {% else %}
-                <p class="text-muted">
-                    <strong>Job Description:</strong> Not Provided
-                </p>
-                {% endif %}
-
-                {% if analysis_page %}
-
-                <div class="analysis-summary">
-
-                    <p class="text-muted">
-                        <strong>Overall Score:</strong> {{ resume.analysis.overall_score }}
-                    </p>
-
-                    <p class="text-muted">
-                        <strong>ATS Score:</strong> {{ resume.analysis.ats_score }}
-                    </p>
-
-                    <p class="text-muted">
-                        <strong>Interview Ready:</strong> {{ resume.analysis.interview_readiness_score }}
-                    </p>
-
-                </div>
-
-                {% endif %}
-
-
-            </div>
-
-            <div class="timeline-score">
-
-                <div style="font-size:1rem;font-weight:600;margin-bottom:15px;">
-
-                    {% if analysis_page %}
-
-                    ✅ Report Ready
-
-                    {% else %}
-
-                    Status : {{ resume.analysis_status }}
-
-                    {% endif %}
-
-                </div>
-
-                <div style="display:flex;gap:8px;justify-content:flex-end;">
-
-                    <a href="{{ resume.resume_file.url }}" class="btn btn-outline btn-sm">
-
-                        View
-
-                    </a>
-
-                    {% if analysis_page %}
-
-                    <a href="/analysis/{{ resume.id }}/" class="btn btn-success btn-sm">
-                        View Report
-                    </a>
-
-                    {% else %}
-
-                    {% if resume.analysis_status == "Completed" %}
-
-                    <a href="/analysis/{{ resume.id }}/" class="btn btn-success btn-sm">
-                        View Report
-                    </a>
-
-                    {% else %}
-
-                    <a href="/resume/analyze/{{ resume.id }}/" class="btn btn-primary btn-sm analyze-btn">
-                        Analyze
-                    </a>
-
-                    <div id="loadingOverlay">
-
-                        <div class="loading-card">
-
-                            <div class="ai-loader">
-                                <span></span>
-                            </div>
-
-                            <h2>🤖 DNR AI</h2>
-
-                            <p id="loadingText">
-                                Extracting Resume...
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    {% endif %}
-
-                    {% endif %}
-
-
-                    <a href="#" class="btn btn-danger btn-sm">
-
-                        Delete
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    {% empty %}
-
-    <div class="card">
-
-        <h3>No resumes uploaded yet.</h3>
-
-        <p class="text-secondary">
-            Upload your first resume to begin AI analysis.
-        </p>
-
-    </div>
-
-    {% endfor %}
-
+<div id="loadingOverlay" class="dnr-loading-overlay" hidden role="status" aria-live="polite" aria-label="Resume analysis in progress">
+    <div class="dnr-loading-card"><div class="dnr-ai-loader" aria-hidden="true"><span></span><span></span><span></span></div><span class="dnr-section-kicker">PlaceNova AI analysis</span><h2>Finding the signal in your resume</h2><p id="loadingText">Extracting resume…</p><small>Keep this page open while Gemini prepares your report.</small></div>
 </div>
-
-<script>
-
-    const messages = [
-
-        "📄 Extracting Resume...",
-
-        "🧠 Detecting Skills...",
-
-        "🎯 Matching ATS Keywords...",
-
-        "📊 Calculating Scores...",
-
-        "💼 Identifying Job Roles...",
-
-        "🚀 Generating Career Advice...",
-
-        "✅ Preparing Report..."
-
-    ];
-
-    document.querySelectorAll(".analyze-btn").forEach(btn => {
-
-        btn.addEventListener("click", function () {
-            this.classList.add("disabled");
-
-            document.getElementById("loadingOverlay").style.display = "flex";
-
-            let i = 0;
-
-            setInterval(function () {
-
-                document.getElementById("loadingText").innerHTML =
-
-                    messages[i % messages.length];
-
-                i++;
-
-            }, 1500);
-
-        });
-
-    });
-
-</script>
 {% endblock %}

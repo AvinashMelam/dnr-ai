@@ -1,455 +1,63 @@
-{% extends "base.html" %}
+{% extends "students/base.html" %}
 
-{% block title %}My Profile | DNR AI{% endblock %}
+{% block title %}My Profile | PlaceNova AI{% endblock %}
+{% block meta_description %}Manage your academic details, professional links, and Gemini API setting in your PlaceNova AI student profile.{% endblock %}
+{% block topbar_title %}My profile{% endblock %}
 
 {% block content %}
+<div class="dnr-profile-page">
+    <section class="dnr-page-heading dnr-reveal" aria-labelledby="profile-title">
+        <div><div class="dnr-eyebrow"><span></span> Your professional identity</div><h1 id="profile-title">Build a profile that feels like you.</h1><p>Keep your academic and professional details current for more relevant career guidance.</p></div>
+        <a href="/analysis/history/" class="dnr-button dnr-button-secondary"><i class="bi bi-clock-history" aria-hidden="true"></i> Analysis history</a>
+    </section>
 
-<div style="margin-bottom:32px;">
+    <div class="dnr-profile-layout">
+        <aside class="dnr-card dnr-profile-summary dnr-reveal" aria-label="Profile summary">
+            <div class="dnr-profile-avatar">{{ request.user.username.0|upper }}<span aria-hidden="true"><i class="bi bi-check2"></i></span></div>
+            <h2>{{ request.user.first_name|default:request.user.username }}</h2>
+            <p>{{ request.user.email }}</p>
+            <span class="dnr-profile-role">Student account</span>
+            <dl class="dnr-profile-status-list">
+                <div><dt>Profile status</dt><dd><span class="dnr-status-badge is-pending"><span></span>{% if profile.college_name and profile.branch %}Complete{% else %}In progress{% endif %}</span></dd></div>
+                <div><dt>Resume</dt><dd>{{ resume_status }}</dd></div>
+                <div><dt>AI analysis</dt><dd>{{ analysis_status }}</dd></div>
+            </dl>
+            <div class="dnr-profile-tip"><i class="bi bi-lightbulb" aria-hidden="true"></i><div><strong>A complete story stands out</strong><p>Add your professional links and a short introduction to give your profile more context.</p></div></div>
+        </aside>
 
-    <h1 style="font-size:2.3rem;margin-bottom:8px;">
-
-        Student Profile
-
-    </h1>
-
-    <p class="text-secondary">
-
-        Complete your academic and professional profile to receive accurate
-        AI-powered career recommendations.
-
-    </p>
-
-</div>
-
-<div class="profile-layout animate-slide-up">
-    <!-- Left Profile summary card -->
-    <div class="card avatar-upload-container">
-
-        <div class="avatar-wrapper">
-
-            <div class="avatar-inner">
-
-                <div class="avatar-placeholder">
-
-                    {{ request.user.username.0|upper }}
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <h3 style="margin-bottom:6px;">
-
-            {{ request.user.username }}
-
-        </h3>
-
-        <p class="text-muted">
-
-            {{ request.user.email }}
-
-        </p>
-
-        <hr style="width:100%;margin:20px 0;">
-
-        <div style="width:100%;text-align:left;line-height:2;">
-
-            <p>
-
-                <strong>Profile Status</strong>
-
-                <span style="float:right;color:#10B981;">
-
-                    In Progress
-
-                </span>
-
-            </p>
-
-            <p>
-
-                <strong>Resume</strong>
-
-                <span style="float:right;">
-
-                    {{ resume_status }}
-                </span>
-
-            </p>
-
-            <p>
-
-                <strong>AI Analysis</strong>
-
-                <span style="float:right;">
-
-                    {{ analysis_status }}
-
-                </span>
-
-            </p>
-
-        </div>
-
-        <!-- <div style="margin-top:25px;width:100%;">
-
-            <label style="font-size:14px;">
-
-                Profile Completion
-
-            </label>
-
-            <div class="progress-bar-container" style="display:block;">
-
-                <div class="progress-bar-fill" style="width:30%;"></div>
-
-            </div>
-
-        </div> -->
-
-    </div>
-
-    <!-- Right Profile edit form -->
-    <div class="card">
-        <form method="post">
-
+        <form method="post" class="dnr-card dnr-profile-form dnr-reveal" style="--dnr-delay: 80ms">
             {% csrf_token %}
-
-            <!-- ====================== -->
-
-            <h2 style="font-size:1.5rem;margin-bottom:25px;
-        border-bottom:1px solid var(--card-border);
-        padding-bottom:12px;">
-
-                🎓 Academic Information
-
-            </h2>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    College Name
-
-                </label>
-
-                <input type="text" name="college_name" class="form-input"
-                    value="DNR College of Engineering & Technology" readonly>
-
-            </div>
-
-            <div class="grid grid-cols-2" style="margin-bottom:20px;">
-
-                <div class="form-group">
-
-                    <label class="form-label">
-
-                        Branch
-
-                    </label>
-
-                    <select name="branch" class="form-input">
-
-                        <option>Select Branch</option>
-
-                        <option value="CSE-A" {% if profile.branch == "CSE-A" %}selected{% endif %}>CSE-A</option>
-                        <option value="CSE-B" {% if profile.branch == "CSE-B" %}selected{% endif %}>CSE-B</option>
-                        <option value="CSE-C" {% if profile.branch == "CSE-C" %}selected{% endif %}>CSE-C</option>
-                        <option value="AI&DS" {% if profile.branch == "AI&DS" %}selected{% endif %}>AI & DS</option>
-                        <option value="AIML" {% if profile.branch == "AIML" %}selected{% endif %}>AIML</option>
-                        <option value="IT" {% if profile.branch == "IT" %}selected{% endif %}>IT</option>
-                        <option value="ECE" {% if profile.branch == "ECE" %}selected{% endif %}>ECE</option>
-                        <option value="EEE" {% if profile.branch == "EEE" %}selected{% endif %}>EEE</option>
-                        <option value="CE" {% if profile.branch == "CE" %}selected{% endif %}>CE</option>
-                        <option value="ME" {% if profile.branch == "ME" %}selected{% endif %}>ME</option>
-
-                    </select>
-
+            <section class="dnr-form-section" aria-labelledby="academic-heading">
+                <div class="dnr-form-section-heading"><span><i class="bi bi-mortarboard" aria-hidden="true"></i></span><div><h2 id="academic-heading">Academic information</h2><p>Your college, branch, and current year of study.</p></div></div>
+                <div class="dnr-form-group"><label for="college_name" class="dnr-form-label">College name</label><div class="dnr-input-wrap"><i class="bi bi-building" aria-hidden="true"></i><input type="text" id="college_name" name="college_name" class="dnr-form-input" value="{{ profile.college_name|default:'' }}" maxlength="255"></div><span class="dnr-field-hint">Enter your college or university.</span></div>
+                <div class="dnr-form-row">
+                    <div class="dnr-form-group"><label for="branch" class="dnr-form-label">Course or branch</label><input id="branch" name="branch" class="dnr-form-input" maxlength="255" placeholder="B.Com, BCA, ECE…" value="{{ profile.branch|default:'' }}"></div>
+                    <div class="dnr-form-group"><label for="year" class="dnr-form-label">Year</label><input id="year" name="year" type="number" class="dnr-form-input" min="1" max="12" value="{{ profile.year|default:'' }}"></div>
                 </div>
-
-                <div class="form-group">
-
-                    <label class="form-label">
-
-                        Year
-
-                    </label>
-
-                    <select name="year" class="form-input">
-
-                        <option value="">Select Year</option>
-
-                        <option value="1" {% if profile.year == 1 %}selected{% endif %}>1st Year</option>
-
-                        <option value="2" {% if profile.year == 2 %}selected{% endif %}>2nd Year</option>
-
-                        <option value="3" {% if profile.year == 3 %}selected{% endif %}>3rd Year</option>
-
-                        <option value="4" {% if profile.year == 4 %}selected{% endif %}>4th Year</option>
-
-                        <option value="5" {% if profile.year == 5 %}selected{% endif %}>Passed Out</option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-            <!-- ====================== -->
-
-            <h2 style="font-size:1.5rem;
-        margin-top:35px;
-        margin-bottom:25px;
-        border-bottom:1px solid var(--card-border);
-        padding-bottom:12px;">
-
-                🤖 AI Settings
-
-            </h2>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    Gemini API Key
-                    {% if profile.gemini_api_key %}
-
-                    <span class="badge badge-success">
-
-                        Connected
-
-                    </span>
-
-                    {% else %}
-
-                    <span class="badge badge-danger">
-
-                        Not Connected
-
-                    </span>
-
-                    {% endif %}
-                </label>
-
-        <div class="password-wrapper">
-
-            <input
-                type="password"
-                name="gemini_api_key"
-                id="gemini_api_key"
-                class="form-input"
-                placeholder="Paste your Gemini API Key"
-                value="{{ profile.gemini_api_key|default:'' }}">
-
-            <i
-                class="bi bi-eye-slash-fill toggle-password"
-                id="togglePassword">
-            </i>
-
-        </div>
-
-        <small class="text-muted">
-            Your API key is securely encrypted and never shared.
-        </small>
-
-                <button type="button" id="testApiBtn" class="btn btn-outline" style="margin-top:10px;">
-
-                    Test API Key
-
-                </button>
-
-                <div id="apiStatus" style="margin-top:10px;"></div>
-            </div>
-
-
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn btn-outline">
-
-                Generate Gemini API Key
-
-            </a>
-
-            <!-- ====================== -->
-
-            <h2 style="font-size:1.5rem;
-        margin-top:35px;
-        margin-bottom:25px;
-        border-bottom:1px solid var(--card-border);
-        padding-bottom:12px;">
-
-                🔗 Professional Links
-
-            </h2>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    GitHub URL
-
-                </label>
-
-                <input type="url" name="github" class="form-input" placeholder="https://github.com/username"
-                    value="{{ profile.github|default:'' }}">
-
-            </div>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    LinkedIn URL
-
-                </label>
-
-                <input type="url" name="linkedin" class="form-input" placeholder="https://linkedin.com/in/username"
-                    value="{{ profile.linkedin|default:'' }}">
-
-            </div>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    Portfolio Website
-
-                </label>
-
-                <input type="url" name="portfolio" class="form-input" placeholder="https://yourportfolio.com"
-                    value="{{ profile.portfolio|default:'' }}">
-
-            </div>
-
-            <!-- ====================== -->
-
-            <h2 style="font-size:1.5rem;
-        margin-top:35px;
-        margin-bottom:25px;
-        border-bottom:1px solid var(--card-border);
-        padding-bottom:12px;">
-
-                📝 About Me
-
-            </h2>
-
-            <div class="form-group">
-
-                <label class="form-label">
-
-                    Tell us about yourself
-
-                </label>
-
-                <textarea name="about_me" rows="5" class="form-input" style="resize:vertical;"
-                    placeholder="Write a short introduction about yourself, your interests, achievements and career aspirations...">{{ profile.about_me|default:'' }}</textarea>
-
-            </div>
-
-            <!-- ====================== -->
-
-            <div style="display:flex;
-        justify-content:flex-end;
-        gap:15px;
-        margin-top:35px;">
-
-                <button type="reset" class="btn btn-outline">
-
-                    Reset
-
-                </button>
-
-                <button type="submit" class="btn btn-primary">
-
-                    Save Profile
-
-                </button>
-
-            </div>
-
+            </section>
+
+            <section class="dnr-form-section" aria-labelledby="ai-settings-heading">
+                <div class="dnr-form-section-heading"><span class="dnr-form-section-icon-ai"><i class="bi bi-stars" aria-hidden="true"></i></span><div><h2 id="ai-settings-heading">AI settings</h2><p>Create a personal key in Google AI Studio, paste it below, test it and save. Leave blank to keep a saved key. Requests use your Google quota and may incur charges.</p></div>{% if profile.gemini_api_key %}<span class="dnr-status-badge is-complete"><span></span>Key saved</span>{% else %}<span class="dnr-status-badge is-pending"><span></span>Not connected</span>{% endif %}</div>
+                <div class="dnr-form-group"><label for="gemini_api_key" class="dnr-form-label">Gemini API key</label><div class="dnr-input-wrap"><i class="bi bi-key" aria-hidden="true"></i><input type="password" name="gemini_api_key" id="gemini_api_key" class="dnr-form-input" placeholder="Paste your Gemini API key" maxlength="255" autocomplete="off"><button type="button" class="dnr-input-action" id="togglePassword" data-password-toggle="gemini_api_key" aria-label="Show API key"><i class="bi bi-eye" aria-hidden="true"></i></button></div><span class="dnr-field-hint"><i class="bi bi-lock" aria-hidden="true"></i> Your key is stored encrypted and used to authenticate requests to Google.</span></div>
+                <div class="dnr-api-actions"><button type="button" id="testApiBtn" class="dnr-button dnr-button-secondary dnr-button-small"><i class="bi bi-plug" aria-hidden="true"></i><span>Test API key</span></button><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="dnr-text-link">Generate a Gemini API key <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></div>
+                {% if profile.gemini_api_key %}<label><input type="checkbox" name="remove_key"> Remove saved key on save</label>{% endif %}
+                <div id="apiStatus" class="dnr-api-status" role="status" aria-live="polite"></div>
+            </section>
+
+            <section class="dnr-form-section" aria-labelledby="links-heading">
+                <div class="dnr-form-section-heading"><span><i class="bi bi-link-45deg" aria-hidden="true"></i></span><div><h2 id="links-heading">Professional links</h2><p>Make your work easier to explore.</p></div></div>
+                <div class="dnr-form-group"><label for="github" class="dnr-form-label">GitHub URL</label><div class="dnr-input-wrap"><i class="bi bi-github" aria-hidden="true"></i><input type="url" id="github" name="github" class="dnr-form-input" placeholder="https://github.com/username" value="{{ profile.github|default:'' }}"></div></div>
+                <div class="dnr-form-group"><label for="linkedin" class="dnr-form-label">LinkedIn URL</label><div class="dnr-input-wrap"><i class="bi bi-linkedin" aria-hidden="true"></i><input type="url" id="linkedin" name="linkedin" class="dnr-form-input" placeholder="https://linkedin.com/in/username" value="{{ profile.linkedin|default:'' }}"></div></div>
+                <div class="dnr-form-group"><label for="portfolio" class="dnr-form-label">Portfolio website</label><div class="dnr-input-wrap"><i class="bi bi-globe2" aria-hidden="true"></i><input type="url" id="portfolio" name="portfolio" class="dnr-form-input" placeholder="https://yourportfolio.com" value="{{ profile.portfolio|default:'' }}"></div></div>
+            </section>
+
+            <section class="dnr-form-section" aria-labelledby="about-heading">
+                <div class="dnr-form-section-heading"><span><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span><div><h2 id="about-heading">Career goals</h2><p>A short introduction to your interests, achievements, and aspirations.</p></div></div>
+                <div class="dnr-form-group"><label for="career_goal" class="dnr-form-label">Tell us about yourself</label><textarea id="career_goal" name="career_goal" rows="5" class="dnr-form-input dnr-form-textarea" placeholder="Write a short introduction about yourself, your interests, achievements and career aspirations…">{{ profile.career_goal|default:'' }}</textarea></div>
+            </section>
+
+            <div class="dnr-form-actions"><button type="reset" class="dnr-button dnr-button-ghost">Reset changes</button><button type="submit" class="dnr-button dnr-button-primary" data-submit-loading data-loading-text="Saving profile…"><i class="bi bi-check2" aria-hidden="true"></i> Save profile</button></div>
         </form>
     </div>
 </div>
-
-<script>
-    document.getElementById("testApiBtn").addEventListener("click", function () {
-        const btn = document.getElementById("testApiBtn");
-        const status = document.getElementById("apiStatus");
-        const apiKey = document.getElementById("gemini_api_key").value.trim();
-
-        // 1. If empty, stop early and alert the student
-        if (!apiKey) {
-            status.innerHTML = "<span style='color:orange;'>⚠️ Please enter an API key first.</span>";
-            return;
-        }
-
-        // 2. Disable button & show the loader
-        btn.disabled = true;
-        btn.innerText = "Checking...";
-        status.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 8px; color: #555;">
-                <div class="loader-spinner"></div>
-                <span>Verifying key with Google...</span>
-            </div>
-        `;
-
-        // 3. Fire background request
-        fetch("/test-api-key/", {
-            method: "POST",
-            headers: {
-                "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: "api_key=" + encodeURIComponent(apiKey)
-        })
-            .then(response => response.json())
-            .then(data => {
-                // 4. Re-enable button
-                btn.disabled = false;
-                btn.innerText = "Test Key";
-
-                // 5. Update status with final result
-                if (data.status == "success") {
-                    status.innerHTML = "<span style='color:green;'>✅ Valid Gemini API Key</span>";
-                } else {
-                    status.innerHTML = "<span style='color:red;'>❌ Invalid Gemini API Key: " + data.message + "</span>";
-                }
-            })
-            .catch(error => {
-                // Re-enable button on complete failure
-                btn.disabled = false;
-                btn.innerText = "Test Key";
-                status.innerHTML = "<span style='color:red;'>❌ Server connection failed.</span>";
-                console.error("Error:", error);
-            });
-    });
-
-    // Password visibility toggle
-const togglePassword = document.getElementById("togglePassword");
-
-const password = document.getElementById("gemini_api_key");
-
-togglePassword.addEventListener("click", function () {
-
-    if(password.type === "password"){
-
-        password.type = "text";
-
-        this.classList.remove("bi-eye-slash-fill");
-
-        this.classList.add("bi-eye-fill");
-
-    }
-    else{
-
-        password.type = "password";
-
-        this.classList.remove("bi-eye-fill");
-
-        this.classList.add("bi-eye-slash-fill");
-
-    }
-
-});
-
-</script>
 {% endblock %}

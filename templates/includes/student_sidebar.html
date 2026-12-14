@@ -1,0 +1,69 @@
+<div class="dnr-sidebar-overlay" data-sidebar-overlay aria-hidden="true"></div>
+<aside class="dnr-sidebar" id="student-sidebar" aria-label="Student navigation">
+    <div class="dnr-sidebar-brand-wrap">
+        <a href="/dashboard/" class="dnr-sidebar-brand" aria-label="PlaceNova AI dashboard">
+            <span class="dnr-brand-mark" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </span>
+            <span class="dnr-brand-copy">
+                <strong>DNR <em>AI</em></strong>
+                <small>Placement readiness</small>
+            </span>
+        </a>
+        <button type="button" class="dnr-icon-button dnr-sidebar-close" data-sidebar-close aria-label="Close navigation">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <nav class="dnr-sidebar-nav">
+        <span class="dnr-nav-label">Workspace</span>
+        <a href="/dashboard/" class="dnr-nav-item {% if request.path == '/dashboard/' %}is-active{% endif %}" {% if request.path == '/dashboard/' %}aria-current="page"{% endif %} aria-label="Overview" data-tooltip="Overview">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+            <span>Overview</span>
+        </a>
+        <a href="/resume/upload/" class="dnr-nav-item {% if request.path == '/resume/upload/' %}is-active{% endif %}" {% if request.path == '/resume/upload/' %}aria-current="page"{% endif %} aria-label="Resume analysis" data-tooltip="Resume analysis">
+            <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
+            <span>Resume analysis</span>
+        </a>
+        <a href="/resume/history/" class="dnr-nav-item" aria-label="My resumes"><i class="bi bi-files"></i><span>My resumes</span></a>
+        <a href="/analysis/history/" class="dnr-nav-item {% if request.path == '/analysis/history/' %}is-active{% endif %}" {% if request.path == '/analysis/history/' %}aria-current="page"{% endif %} aria-label="Analysis history" data-tooltip="Analysis history">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <span>Analysis history</span>
+        </a>
+        <a href="/ai-chat/" class="dnr-nav-item {% if request.path == '/ai-chat/' %}is-active{% endif %}" {% if request.path == '/ai-chat/' %}aria-current="page"{% endif %} aria-label="AI assistant" data-tooltip="AI assistant">
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+            <span>AI assistant</span>
+            <span class="dnr-nav-dot" aria-label="AI powered"></span>
+        </a>
+
+        <span class="dnr-nav-label dnr-nav-label-secondary">Account</span>
+        <a href="/profile/" class="dnr-nav-item {% if request.path == '/profile/' %}is-active{% endif %}" {% if request.path == '/profile/' %}aria-current="page"{% endif %} aria-label="My profile" data-tooltip="My profile">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            <span>My profile</span>
+        </a>
+        {% if request.user.is_superuser %}
+        <a href="/management/admin_dashboard/" class="dnr-nav-item {% if request.path == '/management/admin_dashboard/' %}is-active{% endif %}" {% if request.path == '/management/admin_dashboard/' %}aria-current="page"{% endif %} aria-label="Admin dashboard" data-tooltip="Admin dashboard">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <span>Admin dashboard</span>
+        </a>
+
+        {% endif %}
+    </nav>
+
+    <div class="dnr-sidebar-bottom">
+        <div class="dnr-sidebar-callout">
+            <span class="dnr-callout-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+            <strong>Ready for a fresh perspective?</strong>
+            <p>Upload your latest resume for updated AI insights.</p>
+            <a href="/resume/upload/">Start an analysis <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+        <form method="post" action="/logout/">{% csrf_token %}<button type="submit" class="dnr-nav-item dnr-logout" aria-label="Sign out" data-tooltip="Sign out">
+            <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
+            <span>Sign out</span>
+        </button></form>
+        <div class="dnr-sidebar-footnote">
+            <span class="dnr-status-dot"></span>
+            <span>AI workspace online</span>
+        </div>
+    </div>
+</aside>

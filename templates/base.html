@@ -1,58 +1,49 @@
-{% load static%}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}DNR AI | Resume Analytics & Career Coach{% endblock %}</title>
-    <meta name="description"
-        content="{% block meta_description %}DNR AI is a next-generation resume intelligence platform that evaluates, optimizes, and boosts your resume scores using industry-standard ATS algorithms.{% endblock %}">
+    <title>{% block title %}Dashboard | PlaceNova AI{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}AI-powered resume analysis, skill insights, and placement readiness guidance for students.{% endblock %}">
+    <meta name="theme-color" content="#111827">
+    <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
+    {# Keep the original stylesheet so untouched legacy templates remain compatible. #}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
+    <link rel="stylesheet" href="{% static 'css/dnr-ai.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
-
-<body>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <div class="app-container">
-        <!-- Navbar -->
+<body class="{% block body_class %}dnr-public-app{% endblock %}">
+    <a class="dnr-skip-link" href="#main-content">Skip to main content</a>
+    {% block body %}
+    <div class="dnr-site-shell">
         {% include "includes/navbar.html" %}
-
-        <!-- Django Messages -->
         {% if messages %}
-        <div class="alert-messages">
+        <div class="dnr-page-alerts" aria-live="polite">
             {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+            <div class="dnr-alert dnr-alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
                 <span>{{ message }}</span>
-                <span style="cursor:pointer;" onclick="this.parentElement.remove()">&times;</span>
+                <button type="button" class="dnr-icon-button" data-alert-close aria-label="Dismiss message">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
             {% endfor %}
         </div>
         {% endif %}
-
-        <!-- Main Body -->
-        <main class="main-content">
+        <main id="main-content" class="main-content">
             {% block content %}{% endblock %}
         </main>
-
-        <!-- Footer -->
         {% include "includes/footer.html" %}
     </div>
+    {% endblock %}
 
-    <!-- Page Specific Script Block -->
+    <script src="{% static 'js/dnr-ai.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
-
 </body>
-
 </html>

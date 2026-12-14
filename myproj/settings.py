@@ -27,12 +27,12 @@ SECRET_KEY = os.getenv(
     "django-insecure-167u6)s8@)awu(-l*y1hfz!4cry9xa7cwc_^ppvvfy0z5t4v+%"
 )
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", "True") == "True"
+DEBUG = os.getenv("DEBUG", "False") == "True" and not os.getenv("RENDER")
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    ".onrender.com",
+    os.getenv("RENDER_EXTERNAL_HOSTNAME", "dnr-ai.onrender.com"),
 ]
 
 # Application definition
@@ -160,8 +160,16 @@ STATICFILES_DIRS=[
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_USE_FINDERS = True
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+LOGIN_URL = "login"
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = bool(os.getenv("RENDER"))
+if os.getenv("RENDER"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -170,4 +178,4 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))

@@ -18,7 +18,9 @@ Return the response in the following format:
     "missing_skills": [],
     "learning_priority": [],
     "job_roles": [],
-    "improvement_tips":[]
+    "improvement_tips":[],
+    "overall_feedback": "",
+    "job_match_score": integer,
 
     "interview_readiness_score": integer
 }
@@ -212,7 +214,10 @@ Estimate interview readiness based on:
 - Project experience
 - Industry relevance
 
-Return ONLY an integer between 0 and 100.
+For interview_readiness_score return an integer between 0 and 100.
+For job_match_score compare evidence to the provided job description. Use zero if absent.
+In overall_feedback, recommend the most important change and explain why.
+Return the complete JSON object with all named fields.
 """
 
 SQL_PROMPT = """
